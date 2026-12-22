@@ -8,8 +8,9 @@ export default function useConnectApis() {
   const candidateNodes = useCandidateNodes();
 
   useEffect(() => {
-    for (const endpoint of candidateNodes) {
-      newApi(chain, endpoint);
-    }
+    // A failed warm-up is expected. Only report failures when selection fails.
+    Promise.allSettled(
+      candidateNodes.map((endpoint) => newApi(chain, endpoint)),
+    );
   }, [chain, candidateNodes]);
 }

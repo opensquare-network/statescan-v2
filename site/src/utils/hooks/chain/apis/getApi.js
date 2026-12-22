@@ -1,17 +1,21 @@
 import newApi from "../../../../services/chainApi";
 
-export async function getApi(chain, endpoint) {
-  const api = await newApi(chain, endpoint);
-  await api.isReady;
-  return api;
+function firstAvailable(chain, endpoints) {
+  return Promise.any(
+    endpoints.map(async (url) => ({ url, api: await newApi(chain, url) })),
+  );
 }
 
-async function timeoutInSeconds(seconds) {
-  return new Promise((resolve, reject) => {
-    setTimeout(reject, seconds * 1000);
-  });
-}
-
-export default function getApiInSeconds(chain, endpoint) {
-  return Promise.race([getApi(chain, endpoint), timeoutInSeconds(10)]);
+export default async function getApi(chain, candidates, nodes) {
+  try {
+    return await firstAvailable(chain, candidates);
+  } catch (error) {
+    const backups = nodes
+      .map(({ url }) => url)
+      .filter((url) => !candidates.includes(url));
+    if (!backups.length) {
+      throw error;
+    }
+    return firstAvailable(chain, backups);
+  }
 }

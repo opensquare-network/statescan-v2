@@ -55,16 +55,32 @@ export default function useOnChainBlockData(blockHeightOrHash) {
         : null,
     ]);
 
-    setBlockData({
+    return {
       block,
       events,
       validators,
-    });
+    };
   }, [api, blockHeightOrHash]);
 
   useEffect(() => {
-    fetchBlockData().catch(() => setBlockData(null));
-  }, [fetchBlockData]);
+    let cancelled = false;
+    fetchBlockData().then(
+      (data) => {
+        if (!cancelled && data) {
+          setBlockData(data);
+        }
+      },
+      () => {
+        // A replacement API will retry the request after a disconnect.
+        if (!cancelled && api?.isConnected) {
+          setBlockData(null);
+        }
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [api, fetchBlockData]);
 
   return blockData;
 }

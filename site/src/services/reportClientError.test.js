@@ -33,6 +33,17 @@ test("development, cancellations and crawlers are skipped", async () => {
   expect(api.post).not.toHaveBeenCalled();
 });
 
+test("unhandled websocket errors are still reported", async () => {
+  process.env.NODE_ENV = "production";
+  const message =
+    "disconnected from wss://rpc.example: 1006:: Abnormal Closure";
+  await reportClientError(new Error(message));
+  expect(api.post).toHaveBeenCalledWith(
+    "client-errors",
+    expect.objectContaining({ message }),
+  );
+});
+
 test("a rejected report does not produce another unhandled rejection", async () => {
   process.env.NODE_ENV = "production";
   api.post.mockRejectedValueOnce(new Error("offline"));
