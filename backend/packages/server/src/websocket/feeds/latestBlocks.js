@@ -1,4 +1,5 @@
 const { getLatestBlocks, setLatestBlocks } = require("../store");
+const { reportBackendError } = require("../../alerts");
 const util = require("util");
 const {
   queryUnFinalizedBlocks,
@@ -44,6 +45,7 @@ async function feedLatestBlocks(io) {
     io.to(latestBlocksRoom).emit(latestBlocksKey, blocks);
   } catch (e) {
     console.error("feed latest blocks error:", e);
+    void reportBackendError(e, "WebSocket latest blocks");
   } finally {
     setTimeout(feedLatestBlocks.bind(null, io), feedInterval);
   }
