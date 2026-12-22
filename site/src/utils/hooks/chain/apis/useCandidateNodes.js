@@ -1,21 +1,18 @@
 import { useMemo } from "react";
-import { getEnvChain } from "../../../env";
-import { getChainSettings } from "../../../chain";
-import { useSelector } from "react-redux";
+import { getChainNodes } from "../../../chain";
+import { shallowEqual, useSelector } from "react-redux";
 import {
   currentNodeSelector,
   needUpdateNodesSelector,
 } from "../../../../store/reducers/nodeSlice";
 
 export default function useCandidateNodes() {
-  const chain = getEnvChain();
   const currentEndpoint = useSelector(currentNodeSelector);
-  const settings = getChainSettings(chain);
-  const chainNodeUrls = settings.nodes.map((item) => item.url);
-  const needUpdateNodes = useSelector(needUpdateNodesSelector);
+  const nodes = getChainNodes();
+  const needUpdateNodes = useSelector(needUpdateNodesSelector, shallowEqual);
 
   return useMemo(() => {
-    const first3Nodes = chainNodeUrls.slice(0, 3);
+    const first3Nodes = nodes.slice(0, 3).map((item) => item.url);
     const candidates = new Set(first3Nodes);
     if (currentEndpoint) {
       candidates.add(currentEndpoint);
@@ -26,5 +23,5 @@ export default function useCandidateNodes() {
     }
 
     return [...candidates];
-  }, [currentEndpoint, chainNodeUrls, needUpdateNodes]);
+  }, [currentEndpoint, nodes, needUpdateNodes]);
 }

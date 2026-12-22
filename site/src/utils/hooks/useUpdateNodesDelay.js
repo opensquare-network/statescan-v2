@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 
-import { getApiMap } from "../../services/chainApi";
+import newApi from "../../services/chainApi";
 import { setNodesDelay } from "../../store/reducers/nodeSlice";
 import { getEnvChain } from "../env";
 import useCandidateNodes from "./chain/apis/useCandidateNodes";
@@ -30,18 +30,17 @@ const testNet = async (api) => {
   return await Promise.race([fetchApiTime(api), timeout(TIMEOUT)]);
 };
 
-async function getNodeDelay(api) {
+async function getNodeDelay(chain, url) {
   try {
+    const api = await newApi(chain, url);
     return await testNet(api);
   } catch (e) {
-    return "timeout";
+    return "error";
   }
 }
 
-async function updateUrlDelay(url, dispatch) {
-  const apiMap = getApiMap();
-  const api = await apiMap.get(url);
-  const delay = await getNodeDelay(api);
+async function updateUrlDelay(chain, url, dispatch) {
+  const delay = await getNodeDelay(chain, url);
   dispatch(setNodesDelay({ url, delay }));
 }
 
@@ -55,11 +54,11 @@ function useUpdateNodesDelay() {
       if (count++ === 0) {
         // update delay for all endpoints at the first time
         await Promise.all(
-          candidateNodes.map((url) => updateUrlDelay(url, dispatch)),
+          candidateNodes.map((url) => updateUrlDelay(chain, url, dispatch)),
         );
       } else if (candidateNodes && candidateNodes.length > 0) {
         const url = candidateNodes[count % candidateNodes.length];
-        await updateUrlDelay(url, dispatch);
+        await updateUrlDelay(chain, url, dispatch);
       }
     }, 5000);
 

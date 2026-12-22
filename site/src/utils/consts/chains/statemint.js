@@ -35,6 +35,8 @@ const statemint = {
   nodes: [
     { name: "Parity", url: "wss://polkadot-asset-hub-rpc.polkadot.io" },
     { name: "Dwellir", url: "wss://asset-hub-polkadot-rpc.n.dwellir.com" },
+    { name: "LuckyFriday", url: "wss://rpc-asset-hub-polkadot.luckyfriday.io" },
+    { name: "Stakeworld", url: "wss://dot-rpc.stakeworld.io/assethub" },
   ],
   useOnChainBlockData: true,
 };

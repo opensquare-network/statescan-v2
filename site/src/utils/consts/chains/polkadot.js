@@ -33,6 +33,7 @@ const polkadot = {
     { name: "LuckyFriday", url: "wss://rpc-polkadot.luckyfriday.io" },
     { name: "OnFinality", url: "wss://polkadot.api.onfinality.io/public-ws" },
     { name: "Parity", url: "wss://rpc.polkadot.io" },
+    { name: "Helixstreet", url: "wss://rpc-polkadot.helixstreet.io" },
     {
       name: "Spectrum",
       url: "wss://spectrum-03.simplystaking.xyz/cG9sa2Fkb3QtMDMtOTFkMmYwZGYtcG9sa2Fkb3Q/LjwBJpV3dIKyWQ/polkadot/mainnet/",

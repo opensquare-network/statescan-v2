@@ -8,7 +8,9 @@ import {
 import { getEnvChain } from "../../env";
 import { getChainNodes } from "../../chain";
 import useCandidateNodes from "./apis/useCandidateNodes";
-import getApiInSeconds, { getApi } from "./apis/getApi";
+import getApi from "./apis/getApi";
+import newApi from "../../../services/chainApi";
+import { reportClientError } from "../../../services/reportClientError";
 
 export function useChainApi() {
   const chain = getEnvChain();
@@ -19,25 +21,57 @@ export function useChainApi() {
   const candidateNodes = useCandidateNodes();
 
   useEffect(() => {
-    if (currentEndpoint) {
-      getApiInSeconds(chain, currentEndpoint)
-        .then((api) => {
-          setApi(api);
-        })
-        .catch(() => {
-          if (chainNodes.length > 1) {
-            dispatch(removeCurrentNode()); // remove current node to trigger the best node selection
-          }
-        });
-    } else {
-      Promise.any(
-        candidateNodes.map((endpoint) => getApi(chain, endpoint)),
-      ).then((api) => {
-        setApi(api);
-        const endpoint = api._options.provider.endpoint;
-        dispatch(setCurrentNode({ url: endpoint, saveLocalStorage: false }));
-      });
+    if (!chainNodes.length) {
+      return;
     }
+    let cancelled = false;
+    let retry;
+    let connected;
+
+    function onDisconnect() {
+      if (!cancelled) {
+        setApi(undefined);
+        dispatch(removeCurrentNode());
+      }
+    }
+
+    async function select() {
+      let selected;
+      try {
+        selected = currentEndpoint
+          ? { url: currentEndpoint, api: await newApi(chain, currentEndpoint) }
+          : await getApi(chain, candidateNodes, chainNodes);
+      } catch {
+        if (cancelled) {
+          return;
+        }
+        if (currentEndpoint) {
+          onDisconnect();
+        } else {
+          reportClientError(new Error(`All RPC endpoints failed for ${chain}`));
+          retry = setTimeout(select, 15000);
+        }
+        return;
+      }
+      if (cancelled) {
+        return;
+      }
+      connected = selected.api;
+      connected.on("disconnected", onDisconnect);
+      setApi(connected);
+      if (!currentEndpoint) {
+        dispatch(
+          setCurrentNode({ url: selected.url, saveLocalStorage: false }),
+        );
+      }
+    }
+
+    select();
+    return () => {
+      cancelled = true;
+      clearTimeout(retry);
+      connected?.off("disconnected", onDisconnect);
+    };
   }, [currentEndpoint, chain, dispatch, chainNodes, candidateNodes]);
 
   return api;
