@@ -29,9 +29,7 @@ const polkadot = {
   treasuryWebsite: "https://polkadot.dotreasury.com",
   subSquareWebsite: "https://polkadot.subsquare.io",
   nodes: [
-    { name: "Allnodes", url: "wss://polkadot-rpc.publicnode.com" },
     { name: "Dwellir", url: "wss://polkadot-rpc.n.dwellir.com" },
-    { name: "Helixstreet", url: "wss://rpc-polkadot.helixstreet.io" },
     { name: "LuckyFriday", url: "wss://rpc-polkadot.luckyfriday.io" },
     { name: "OnFinality", url: "wss://polkadot.api.onfinality.io/public-ws" },
     { name: "Parity", url: "wss://rpc.polkadot.io" },
@@ -39,7 +37,6 @@ const polkadot = {
       name: "Spectrum",
       url: "wss://spectrum-03.simplystaking.xyz/cG9sa2Fkb3QtMDMtOTFkMmYwZGYtcG9sa2Fkb3Q/LjwBJpV3dIKyWQ/polkadot/mainnet/",
     },
-    { name: "SubQuery", url: "wss://polkadot.rpc.subquery.network/public/ws" },
   ],
   useOnChainBlockData: true,
 };

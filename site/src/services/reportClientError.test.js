@@ -33,6 +33,16 @@ test("development, cancellations and crawlers are skipped", async () => {
   expect(api.post).not.toHaveBeenCalled();
 });
 
+test("transient websocket disconnects are not reported as frontend errors", async () => {
+  process.env.NODE_ENV = "production";
+  await reportClientError(
+    new Error(
+      "disconnected from wss://polkadot-rpc.publicnode.com: 1006:: Abnormal Closure",
+    ),
+  );
+  expect(api.post).not.toHaveBeenCalled();
+});
+
 test("a rejected report does not produce another unhandled rejection", async () => {
   process.env.NODE_ENV = "production";
   api.post.mockRejectedValueOnce(new Error("offline"));

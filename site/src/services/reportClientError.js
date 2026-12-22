@@ -1,6 +1,8 @@
 import api from "./api";
 
 const crawler = /bot\b|spider|crawler|headless|lighthouse|facebookexternalhit/i;
+const transientWebSocketDisconnect =
+  /^disconnected from wss?:\/\/[^:]+:\s*1006::\s*Abnormal Closure$/i;
 const recent = new Map();
 
 function currentPath() {
@@ -14,7 +16,8 @@ export async function reportClientError(error, componentStack) {
     if (
       process.env.NODE_ENV !== "production" ||
       crawler.test(navigator.userAgent) ||
-      error?.name === "AbortError"
+      error?.name === "AbortError" ||
+      transientWebSocketDisconnect.test(error?.message || "")
     ) {
       return;
     }
