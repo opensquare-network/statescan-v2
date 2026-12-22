@@ -3,6 +3,7 @@ const { isAssetsChain, isUniquesChain, hasRevive } = require("./env");
 const router = new Router();
 
 const routes = [
+  require("./features/clientErrors/routes"),
   require("./features/blocks/routes"),
   require("./features/accounts/routes"),
   require("./features/extrinsics/routes"),

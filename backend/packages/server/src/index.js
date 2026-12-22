@@ -1,8 +1,9 @@
 require("dotenv").config();
+const { installErrorAlerts } = require("./alerts");
+installErrorAlerts();
 
 const http = require("http");
 const Koa = require("koa");
-const bodyParser = require("koa-bodyparser");
 const logger = require("koa-logger");
 const helmet = require("koa-helmet");
 const cors = require("@koa/cors");
@@ -21,7 +22,6 @@ const app = new Koa();
 
 app.use(cors({ credentials: true }));
 app.use(logger());
-app.use(bodyParser());
 app.use(helmet());
 app.use(handleThrow);
 
