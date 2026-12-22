@@ -32,7 +32,6 @@ const polkadot = {
     { name: "Allnodes", url: "wss://polkadot-rpc.publicnode.com" },
     { name: "Dwellir", url: "wss://polkadot-rpc.n.dwellir.com" },
     { name: "Helixstreet", url: "wss://rpc-polkadot.helixstreet.io" },
-    { name: "interweb", url: "wss://rpc.interweb-it.com/polkadot" },
     { name: "LuckyFriday", url: "wss://rpc-polkadot.luckyfriday.io" },
     { name: "OnFinality", url: "wss://polkadot.api.onfinality.io/public-ws" },
     { name: "Parity", url: "wss://rpc.polkadot.io" },
