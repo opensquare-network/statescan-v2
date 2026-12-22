@@ -10,7 +10,7 @@ const {
 } = require("@osn/scan-common");
 const { scan } = require("./scan");
 
-(async () => {
+async function main() {
   await initPalletStakingScanDb();
   await initKnownHeightDb();
   await subscribeFinalizedHeight();
@@ -21,4 +21,11 @@ const { scan } = require("./scan");
   }
 
   await scan();
-})();
+}
+
+main()
+  .then(() => console.log("Scan finished"))
+  .catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });

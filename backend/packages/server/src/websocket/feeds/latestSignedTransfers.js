@@ -1,3 +1,4 @@
+const { reportBackendError } = require("../../alerts");
 const util = require("util");
 const {
   latestSignedTransfersRoom,
@@ -59,6 +60,7 @@ async function feedLatestSignedTransfers(io) {
     io.to(latestSignedTransfersRoom).emit(latestSignedTransfersKey, transfers);
   } catch (e) {
     console.error("feed latest signed transfers error:", e);
+    void reportBackendError(e, "WebSocket latest signed transfers");
   } finally {
     setTimeout(feedLatestSignedTransfers.bind(null, io), feedInterval);
   }

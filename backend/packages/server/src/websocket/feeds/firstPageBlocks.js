@@ -1,3 +1,4 @@
+const { reportBackendError } = require("../../alerts");
 const util = require("util");
 const { queryFinalizedBlocks } = require("../../common/queryFinalizedBlocks");
 const {
@@ -19,6 +20,7 @@ async function feedFirstPageBlocks(io) {
     io.to(firstPageBlocksRoom).emit(firstPageBlocksKey, blocks);
   } catch (e) {
     console.error("feed latest blocks error:", e);
+    void reportBackendError(e, "WebSocket first page blocks");
   } finally {
     setTimeout(feedFirstPageBlocks.bind(null, io), feedInterval);
   }

@@ -25,6 +25,7 @@ async function _createIndexes() {
   }
 
   await rewardCol.createIndex({ who: 1 });
+  await rewardCol.createIndex({ "indexer.blockHeight": -1 });
   await rewardCol.createIndex({
     who: 1,
     "indexer.blockHeight": -1,
