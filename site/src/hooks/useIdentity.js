@@ -10,77 +10,71 @@ export const fetchIdentity = createFetchIdentity(
   process.env.REACT_APP_PUBLIC_IDENTITY_SERVER_HOST,
 );
 
-const identityCacheMap = {};
+const identityCacheMap = new Map();
 
 export function useIdentity(address = "") {
-  const chainSettings = useChainSettings();
-  const { modules } = chainSettings;
+  const { modules, identity: identityChain } = useChainSettings();
   const hasIdentity = modules?.identity;
-  const addressIsEvm = isEvmAddress(address);
-
-  const [identity, setIdentity] = useState(identityCacheMap[address]);
-  const fetcher = useGqlFetcher(address);
+  const [fetcher] = useIdentityLazyQuery(GET_IDENTITY);
+  const [loaded, setLoaded] = useState();
+  const identity =
+    loaded?.address === address ? loaded.value : identityCacheMap.get(address);
 
   useEffect(() => {
-    if (identity || addressIsEvm) {
+    if (!address || identity || isEvmAddress(address)) {
       return;
     }
 
-    if (hasIdentity) {
-      fetcher().then((resp) => {
-        const { data } = resp;
+    let cancelled = false;
+    async function loadIdentity() {
+      let result;
+      try {
+        result = hasIdentity
+          ? await fetcher({ variables: { account: address } })
+          : await fetchIdentity(identityChain, address);
+      } catch {
+        // Identity is optional. Keep showing the address if the request fails.
+        return;
+      }
 
-        if (data.identity) {
-          const value = normalizeIdentity(data.identity);
-          setIdentity(value);
-          identityCacheMap[address] = value;
-        }
-      });
-    } else {
-      fetchIdentity(chainSettings.identity, address).then((identity) => {
-        setIdentity(identity);
-        identityCacheMap[address] = identity;
-      });
+      // Apollo can resolve with an error and no data.
+      const record = hasIdentity ? result?.data?.identity : result;
+      if (cancelled || !record) {
+        return;
+      }
+      const value = hasIdentity ? normalizeIdentity(record) : record;
+      identityCacheMap.set(address, value);
+      setLoaded({ address, value });
     }
-  }, [
-    identity,
-    address,
-    hasIdentity,
-    chainSettings.identity,
-    fetcher,
-    addressIsEvm,
-  ]);
+
+    loadIdentity();
+    return () => {
+      cancelled = true;
+    };
+  }, [identity, address, hasIdentity, identityChain, fetcher]);
 
   return identity;
 }
 
-function useGqlFetcher(address = "") {
-  const GET_IDENTITY = gql`
-    query GetIdentity($account: String!) {
-      identity(account: $account) {
-        account
+const GET_IDENTITY = gql`
+  query GetIdentity($account: String!) {
+    identity(account: $account) {
+      account
+      display
+      fullDisplay
+      judgements {
+        judgement
+      }
+      parentInfo {
         display
-        fullDisplay
         judgements {
           judgement
         }
-        parentInfo {
-          display
-          judgements {
-            judgement
-          }
-        }
-        isSub
       }
+      isSub
     }
-  `;
-
-  const [fetcher] = useIdentityLazyQuery(GET_IDENTITY, {
-    variables: { account: address },
-  });
-
-  return fetcher;
-}
+  }
+`;
 
 // osn/common fetchIdentity result
 function normalizeIdentity(identity) {
