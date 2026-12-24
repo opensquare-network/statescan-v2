@@ -15,8 +15,7 @@ import DestroyedAssets from "../pages/destroyed/assets";
 import DestroyedNfts from "../pages/destroyed/nfts";
 import Event from "../pages/event";
 import Events from "../pages/events";
-import Extrinsic from "../pages/extrinsic/extrinsic";
-import OnChainExtrinsic from "../pages/extrinsic/onChainExtrinsic";
+import ExtrinsicRoute from "./extrinsicRoute";
 import Extrinsics from "../pages/extrinsics";
 import ForeignAsset from "../pages/foreignAsset";
 import ForeignAssets from "../pages/foreignAssets";
@@ -117,7 +116,9 @@ export default function DotRoutes() {
       <Route path="/extrinsics" element={<Extrinsics />} />
       <Route
         path="/extrinsics/:id"
-        element={isUseOnChainBlockData ? <OnChainExtrinsic /> : <Extrinsic />}
+        element={
+          <ExtrinsicRoute isUseOnChainBlockData={isUseOnChainBlockData} />
+        }
       />
       <Route path="/events" element={<Events />} />
       <Route
