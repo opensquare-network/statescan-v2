@@ -1,7 +1,6 @@
 import { Panel } from "../../components/styled/panel";
 import BreadCrumb from "../../components/breadCrumb";
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
 import List from "../../components/list";
 import { useMemo } from "react";
 import { currencify } from "../../utils";
@@ -28,8 +27,7 @@ import {
 import ExtrinsicDetailTabs from "./detailTabs";
 import { useVerifiedContractsVersion } from "../../context/verifiedContracts";
 
-function Extrinsic() {
-  const { id } = useParams();
+function Extrinsic({ id }) {
   const dispatch = useDispatch();
   const extrinsic = useSelector(extrinsicDetailSelector);
   const { modules } = useChainSettings();

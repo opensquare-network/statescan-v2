@@ -1,8 +1,8 @@
 import { Panel } from "../../components/styled/panel";
 import BreadCrumb from "../../components/breadCrumb";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo } from "react";
 import List from "../../components/list";
-import { currencify, isHash } from "../../utils";
+import { currencify } from "../../utils";
 import DetailLayout from "../../components/layout/detailLayout";
 import { toExtrinsicDetailItem } from "../../utils/viewFuncs/toDetailItem";
 import ExtrinsicParametersDisplay from "../../components/extrinsicParametersDisplay";
@@ -15,9 +15,6 @@ import { finalizedHeightSelector } from "../../store/reducers/chainSlice";
 import ExtrinsicDetailTabs from "./detailTabs";
 import { useQueryExtrinsicInfo } from "../../hooks/useQueryExtrinsicInfo";
 import useOnChainExtrinsicData from "../../hooks/useOnChainExtrinsicData";
-import { useParams } from "react-router-dom";
-import api from "../../services/api";
-import { extrinsicApi } from "../../services/urls";
 import useExtrinsicInfo from "../../hooks/useExtrinsicInfo";
 import { useVerifiedContractsVersion } from "../../context/verifiedContracts";
 
@@ -41,7 +38,7 @@ const useExtrinsic = (chainExtrinsic) => {
   return extrinsic;
 };
 
-function OnChainExtrinsicImpl({ extrinsicIndexer }) {
+export default function OnChainExtrinsic({ extrinsicIndexer }) {
   const { isLoading, chainExtrinsic } = useChainExtrinsicData(extrinsicIndexer);
   const extrinsic = useExtrinsic(chainExtrinsic);
   const { modules } = useChainSettings();
@@ -86,48 +83,6 @@ function OnChainExtrinsicImpl({ extrinsicIndexer }) {
   );
 }
 
-function parseExtrinsicId(id) {
-  if (!id.includes("-")) {
-    throw new Error("invalid extrinsic id: " + id);
-  }
-  const [blockHeight, extrinsicIndex] = id.split("-");
-  return {
-    blockHeight: parseInt(blockHeight),
-    extrinsicIndex: parseInt(extrinsicIndex),
-  };
-}
-
-function useExtrinsicIndexer() {
-  const { id } = useParams();
-  const [extrinsicIndexer, setExtrinsicIndexer] = useState({
-    blockHeight: null,
-    extrinsicIndex: null,
-  });
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    if (!isHash(id)) {
-      setExtrinsicIndexer(parseExtrinsicId(id));
-      setIsLoading(false);
-      return;
-    }
-    api.fetch(extrinsicApi(id)).then(({ result }) => {
-      if (result) {
-        setExtrinsicIndexer({
-          blockHeight: result.indexer.blockHeight,
-          extrinsicIndex: result.indexer.extrinsicIndex,
-        });
-        setIsLoading(false);
-      }
-    });
-  }, [id]);
-
-  return {
-    extrinsicIndexer,
-    isLoading,
-  };
-}
-
 const useChainExtrinsicData = (extrinsicIndexer) => {
   const { blockHeight, extrinsicIndex } = extrinsicIndexer;
   const { data, loading } = useQueryExtrinsicInfo(blockHeight, extrinsicIndex);
@@ -152,14 +107,3 @@ const useChainExtrinsicData = (extrinsicIndexer) => {
     chainExtrinsic,
   };
 };
-
-function OnChainExtrinsic() {
-  const { extrinsicIndexer, isLoading } = useExtrinsicIndexer();
-  if (isLoading) {
-    return null;
-  }
-
-  return <OnChainExtrinsicImpl extrinsicIndexer={extrinsicIndexer} />;
-}
-
-export default OnChainExtrinsic;
