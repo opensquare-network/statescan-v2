@@ -30,4 +30,8 @@ async function main() {
 
 main()
   .then(() => console.log("Scan finished"))
-  .catch(console.error);
+  .catch((error) => {
+    console.error(error);
+    // RPC subscriptions keep the process alive after the scan loop stops.
+    setTimeout(() => process.exit(1), 5000);
+  });
