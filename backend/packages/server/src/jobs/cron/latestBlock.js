@@ -7,6 +7,7 @@ const { setLatestBlocks } = require("../../websocket/store");
 const { CronJob } = require("cron");
 const { every12Secs, timeZone, every6Secs } = require("./common");
 const { currentChain } = require("../../env");
+const { createRefreshJob } = require("../refresh");
 
 function normalizeBlock(block, isFinalized = true) {
   return {
@@ -39,7 +40,8 @@ function startLatestBlocksUpdateJob() {
   const cron = ["polkadot", "kusama", "paseo"].includes(chain)
     ? every6Secs
     : every12Secs;
-  new CronJob(cron, updateLatestBlocks, null, true, timeZone);
+  const run = createRefreshJob("Refresh latest blocks", updateLatestBlocks);
+  new CronJob(cron, run, null, true, timeZone);
 }
 
 module.exports = {

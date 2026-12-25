@@ -6,6 +6,7 @@ const { setLatestSignedTransfers } = require("../../websocket/store");
 const { CronJob } = require("cron");
 const { every12Secs, timeZone } = require("./common");
 const { getTransferColByChain } = require("../../common/transfer/col");
+const { createRefreshJob } = require("../refresh");
 
 async function query(col, size = 5) {
   const transfers = await col
@@ -46,7 +47,11 @@ async function updateSignedTransfers() {
 }
 
 function startLatestTransfersUpdateJob() {
-  new CronJob(every12Secs, updateSignedTransfers, null, true, timeZone);
+  const run = createRefreshJob(
+    "Refresh signed transfers",
+    updateSignedTransfers,
+  );
+  new CronJob(every12Secs, run, null, true, timeZone);
 }
 
 module.exports = {
