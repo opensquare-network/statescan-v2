@@ -1,6 +1,7 @@
 import api from "./api";
 
-const crawler = /bot\b|spider|crawler|headless|lighthouse|facebookexternalhit/i;
+const crawler =
+  /bot\b|spider|crawler|headless|lighthouse|\blightpanda\b|facebookexternalhit/i;
 const recent = new Map();
 
 function currentPath() {

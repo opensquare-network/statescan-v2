@@ -27,6 +27,7 @@ import OverviewItemValueWithAll from "../../overview/valueWithAll";
 import BountiesSquareIcon from "../../../icons/bountiesSquareIcon";
 import Loading from "../../../loadings/loading";
 import { withLoading } from "../../../../HOC/withLoading";
+import useMemberCounts from "./useMemberCounts";
 
 const CategoryWrapper = styled.div`
   ${flex};
@@ -71,24 +72,7 @@ function GovernanceOverview({ summary = {} }) {
   const { subSquareWebsite, modules } = useChainSettings();
   const chainApi = useChainApi();
 
-  const [councilMembers, setCouncilMembers] = useState([]);
-  const [techCommMembers, setTechCommMembers] = useState([]);
-
-  useEffect(() => {
-    if (!chainApi) {
-      return;
-    }
-
-    const electionsInfo = chainApi?.derive?.elections?.info?.();
-    if (electionsInfo) {
-      electionsInfo.then((info) => setCouncilMembers(info.members));
-    }
-
-    const tcMembers = chainApi?.derive?.technicalCommittee?.members?.();
-    if (tcMembers) {
-      tcMembers.then(setTechCommMembers);
-    }
-  }, [chainApi]);
+  const memberCounts = useMemberCounts(chainApi, summary);
 
   const overviewItems = [];
 
@@ -273,7 +257,7 @@ function GovernanceOverview({ summary = {} }) {
         value={
           <MembersValue>
             <ExternalLink href={`${subSquareWebsite}/council/members`}>
-              {councilMembers.length}
+              {memberCounts.council ?? "—"}
             </ExternalLink>
           </MembersValue>
         }
@@ -315,7 +299,7 @@ function GovernanceOverview({ summary = {} }) {
         value={
           <MembersValue>
             <ExternalLink href={`${subSquareWebsite}/techcomm/members`}>
-              {techCommMembers.length}
+              {memberCounts.committee ?? "—"}
             </ExternalLink>
           </MembersValue>
         }
