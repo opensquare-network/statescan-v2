@@ -34,7 +34,7 @@ function constructSpecFromMetadata(metadata = {}) {
   }, []);
 }
 
-async function queryAndSetSpecVersions() {
+async function queryAndSetSpecs() {
   const col = await getRuntimeCollection();
   const versions = await col
     .find({}, { projection: { height: 0 } })
@@ -46,14 +46,6 @@ async function queryAndSetSpecVersions() {
       pallets: constructSpecFromMetadata(version.metadata),
     };
   });
-}
-
-async function queryAndSetSpecs() {
-  try {
-    await queryAndSetSpecVersions();
-  } finally {
-    setTimeout(queryAndSetSpecs, 6000);
-  }
 }
 
 function getSpecs() {

@@ -30,6 +30,8 @@ test("development, cancellations and crawlers are skipped", async () => {
   await reportClientError({ name: "AbortError", message: "cancelled" });
   jest.spyOn(navigator, "userAgent", "get").mockReturnValue("Googlebot/2.1");
   await reportClientError(new Error("crawler"));
+  jest.spyOn(navigator, "userAgent", "get").mockReturnValue("Lightpanda/1.0");
+  await reportClientError(new Error("WebSocket is not connected"));
   expect(api.post).not.toHaveBeenCalled();
 });
 

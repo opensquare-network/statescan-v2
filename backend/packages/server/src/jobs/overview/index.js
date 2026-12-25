@@ -7,9 +7,9 @@ const {
 const { isAssetsChain, isUniquesChain, isPolimec } = require("../../env");
 const { getTransferColByChain } = require("../../common/transfer/col");
 
-const overview = {};
+let cachedOverview = {};
 
-async function updateHeightsAndIssuance() {
+async function updateHeightsAndIssuance(overview) {
   const col = await getBlockDb().getStatusCol();
   const latest = await col.findOne({ name: "latestHeight" });
   const finalized = await col.findOne({ name: "finalizedHeight" });
@@ -25,27 +25,27 @@ async function updateHeightsAndIssuance() {
   }
 }
 
-async function updateSignedExtrinsics() {
+async function updateSignedExtrinsics(overview) {
   const col = await getExtrinsicCollection();
   overview.signedExtrinsics = await col.count({ isSigned: true });
 }
 
-async function updateTransfers() {
+async function updateTransfers(overview) {
   const col = await getTransferColByChain();
   overview.transfers = await col.estimatedDocumentCount();
 }
 
-async function updateAccounts() {
+async function updateAccounts(overview) {
   const col = await getAddressCollection();
   overview.accounts = await col.estimatedDocumentCount();
 }
 
-async function updateAssets() {
+async function updateAssets(overview) {
   const col = await getAssetCol();
   overview.assets = await col.countDocuments({ destroyed: false });
 }
 
-async function updateNftClasses() {
+async function updateNftClasses(overview) {
   const col = await getClassCol();
   const total = await col.countDocuments({ isDestroyed: false });
   const valid = await col.countDocuments({
@@ -55,7 +55,7 @@ async function updateNftClasses() {
   overview.nftClasses = { valid, total };
 }
 
-async function updateNftInstances() {
+async function updateNftInstances(overview) {
   const col = await getInstanceCol();
   const total = await col.countDocuments({ isDestroyed: false });
   const valid = await col.countDocuments({
@@ -69,32 +69,27 @@ async function updateNftInstances() {
   overview.nftInstances = { valid, total };
 }
 
-async function updateAll() {
-  await updateHeightsAndIssuance();
-  await updateSignedExtrinsics();
-  await updateTransfers();
-  await updateAccounts();
+async function updateOverview() {
+  const overview = { ...cachedOverview };
+  await updateHeightsAndIssuance(overview);
+  await updateSignedExtrinsics(overview);
+  await updateTransfers(overview);
+  await updateAccounts(overview);
 
   if (isAssetsChain() || isPolimec()) {
-    await updateAssets();
+    await updateAssets(overview);
   }
 
   if (isUniquesChain()) {
-    await updateNftClasses();
-    await updateNftInstances();
+    await updateNftClasses(overview);
+    await updateNftInstances(overview);
   }
-}
 
-async function updateOverview() {
-  try {
-    await updateAll();
-  } finally {
-    setTimeout(updateOverview, 6000);
-  }
+  cachedOverview = overview;
 }
 
 function getOverview() {
-  return overview;
+  return cachedOverview;
 }
 
 module.exports = {

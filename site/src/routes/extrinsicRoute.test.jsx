@@ -42,6 +42,8 @@ function renderRoute(id, onChain = true) {
 }
 
 test.each([
+  "%s",
+  "%25s",
   "{TXID}",
   "%7BTXID%7D",
   "123",
