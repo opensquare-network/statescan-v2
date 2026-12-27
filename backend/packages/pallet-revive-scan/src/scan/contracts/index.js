@@ -1,5 +1,5 @@
 const {
-  chain: { findBlockApi, getExtrinsicSigner },
+  chain: { findBlockApi, getApi, getExtrinsicSigner },
   logger,
 } = require("@osn/scan-common");
 const {
@@ -165,7 +165,13 @@ async function getBlockTime(api, blockHeight) {
   return now.toNumber();
 }
 
-async function saveObservedContract(col, api, block, candidate) {
+async function saveObservedContract(
+  col,
+  api,
+  block,
+  candidate,
+  blockApi = api,
+) {
   // The account info of a candidate read by the caller saves a lookup per address, the
   // ones which are not contract accounts, e.g. precompiles, are skipped either way.
   let codeHash = candidate.codeHash ?? null;
@@ -209,7 +215,7 @@ async function saveObservedContract(col, api, block, candidate) {
     indexer = { blockHeight, blockTime: await getBlockTime(api, blockHeight) };
   }
 
-  const code = await getPristineCode(api, codeHash);
+  const code = await getPristineCode(blockApi, codeHash);
   await col.updateOne(
     { address: candidate.address },
     {
@@ -248,14 +254,17 @@ async function handleReviveContracts({ block, events, blockIndexer }) {
     return;
   }
 
+  // Only the root API can query historical state with .at() and rpc.chain.
+  const api = await getApi();
   const blockApi = await findBlockApi(blockIndexer.blockHash);
   for (const address of unknown) {
     try {
       const saved = await saveObservedContract(
         col,
-        blockApi,
+        api,
         block,
         candidates.get(address),
+        blockApi,
       );
       // Only a contract the scan just indexed is read, the ones already in the database
       // were handled by the run which added them.

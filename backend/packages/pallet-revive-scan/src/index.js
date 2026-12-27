@@ -24,4 +24,8 @@ const { startJobs } = require("./jobs");
   // scan() never returns, the jobs share the process and its api connection.
   startJobs();
   await scan();
-})();
+})().catch((error) => {
+  console.error(error);
+  // A failed subscription can leave the RPC connection alive without a scan loop.
+  setTimeout(() => process.exit(1), 5000);
+});
