@@ -3,6 +3,10 @@ const {
   test: { setPolkadotAssetHub, disconnect },
 } = require("@osn/scan-common");
 const { normalizeExtrinsics } = require("..");
+const { handleTransfer } = require("../../events/balances/transfer");
+const {
+  store: { getBlockNativeTransfers, clearNativeTransfers },
+} = require("@statescan/common");
 jest.setTimeout(3000000);
 
 const sectionOf = (extrinsic) => extrinsic.section || extrinsic.call?.section;
@@ -55,6 +59,17 @@ describe("normalize extrinsics of", () => {
     expect(transfer.hash).toBe(
       "0xb3b9de1b4e50c7538c67c509360678c8782d2e2f303fedf3cfb357c3b4db85c5",
     );
+    const indexer = getBlockIndexer(block);
+    try {
+      // The first transfer is authorized by the general transaction. The second
+      // runs outside an extrinsic during block finalization.
+      await handleTransfer(events[5].event, indexer, block.extrinsics[2]);
+      await handleTransfer(events[10].event, indexer);
+      const records = getBlockNativeTransfers(indexer.blockHash);
+      expect(records.map((record) => record.isSigned)).toEqual([true, false]);
+    } finally {
+      clearNativeTransfers(indexer.blockHash);
+    }
   });
 
   test("block 20502416 keeps its signed v4 transaction", async () => {
