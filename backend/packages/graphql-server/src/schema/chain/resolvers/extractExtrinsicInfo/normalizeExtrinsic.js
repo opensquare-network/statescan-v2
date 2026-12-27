@@ -1,4 +1,6 @@
-const { keccakAsHex } = require("@polkadot/util-crypto");
+const {
+  utils: { getExtrinsicHash },
+} = require("@statescan/common");
 const { normalizeCall } = require("@osn/scan-common");
 const {
   utils: { isExtrinsicSuccess },
@@ -82,10 +84,7 @@ function extractExtrinsicError(events) {
 }
 
 function normalizeExtrinsic(extrinsic, events, indexer) {
-  let hash = extrinsic.hash.toHex();
-  if (["gargantua", "nexus"].includes(process.env.CHAIN)) {
-    hash = keccakAsHex(extrinsic.toU8a(), 256);
-  }
+  const hash = getExtrinsicHash(extrinsic, process.env.CHAIN);
   const version = extrinsic.version;
   const isSuccess = isExtrinsicSuccess(events);
   let error = null;

@@ -41,6 +41,22 @@ describe("normalize extrinsics of", () => {
     expect(normalizedExtrinsics).toHaveLength(1);
   });
 
+  test("block 24932488 indexes the original v5 transfer hash", async () => {
+    const { block, events } = await fetchOneBlockFromNode(24932488, false);
+    const { normalizedExtrinsics } = await normalizeExtrinsics(
+      block.extrinsics,
+      events,
+      getBlockIndexer(block),
+    );
+
+    expect(normalizedExtrinsics).toHaveLength(1);
+    const [transfer] = normalizedExtrinsics;
+    expect(methodOf(transfer)).toBe("transferKeepAlive");
+    expect(transfer.hash).toBe(
+      "0xb3b9de1b4e50c7538c67c509360678c8782d2e2f303fedf3cfb357c3b4db85c5",
+    );
+  });
+
   test("block 20502416 keeps its signed v4 transaction", async () => {
     const { block, events } = await fetchOneBlockFromNode(20502416, false);
     const { normalizedExtrinsics } = await normalizeExtrinsics(

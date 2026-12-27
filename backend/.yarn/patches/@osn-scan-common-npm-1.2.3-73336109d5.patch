@@ -1,0 +1,15 @@
+diff --git a/src/chain/decodeExtrinsic.js b/src/chain/decodeExtrinsic.js
+index d12e098d4518222e01ccf50ccd3fa680bde10afb..ddac4d2787778402c9ffec9d874e7a08615335b8 100644
+--- a/src/chain/decodeExtrinsic.js
++++ b/src/chain/decodeExtrinsic.js
+@@ -19,6 +19,10 @@ const MISSING_EXTENSION_TYPES = {
+     extrinsic: { verifyMultiSignature: "PalletVerifySignatureExtensionVerifySignature" },
+     payload: {},
+   },
++  AsScarcity: {
++    extrinsic: { asScarcity: "Option<IndivPalletScarcityExtensionAsScarcityInfo>" },
++    payload: {},
++  },
+   AsPgas: {
+     extrinsic: { asPgas: "Option<IndivPalletPgasExtensionAsPgasInfo>" },
+     payload: {},

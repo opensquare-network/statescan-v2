@@ -1536,7 +1536,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@osn/scan-common@npm:^1.2.3":
+"@osn/scan-common@npm:1.2.3":
   version: 1.2.3
   resolution: "@osn/scan-common@npm:1.2.3"
   dependencies:
@@ -1559,6 +1559,32 @@ __metadata:
     "@polkadot/util-crypto": ^9.0.0
     mongodb: ^4.0.0
   checksum: 10/f78b5a46a3aef36177c938c54991d3af271506289effc0212063fa19eb0c8915bac9a23f0d718f603c1c5861e50a9e37b777929fdfb11837c1f0a9ec2e786c1c
+  languageName: node
+  linkType: hard
+
+"@osn/scan-common@patch:@osn/scan-common@npm%3A1.2.3#~/.yarn/patches/@osn-scan-common-npm-1.2.3-73336109d5.patch":
+  version: 1.2.3
+  resolution: "@osn/scan-common@patch:@osn/scan-common@npm%3A1.2.3#~/.yarn/patches/@osn-scan-common-npm-1.2.3-73336109d5.patch::version=1.2.3&hash=53de3b"
+  dependencies:
+    "@osn/provider-options": "npm:^1.1.13"
+    "@polkadot/api": "npm:^16.5.6"
+    "@polkadot/api-derive": "npm:^16.5.6"
+    "@polkadot/types": "npm:^16.5.6"
+    "@polkadot/util": "npm:^14.0.3"
+    "@polkadot/util-crypto": "npm:^14.0.3"
+    bignumber.js: "npm:^9.1.2"
+    lodash.findlast: "npm:^4.6.0"
+    lodash.last: "npm:^3.0.0"
+    lodash.omit: "npm:^4.5.0"
+    log4js: "npm:^6.9.1"
+    mongodb: "npm:6.1.0"
+  peerDependencies:
+    "@polkadot/api": ^8.0.0
+    "@polkadot/types": ^8.0.0
+    "@polkadot/util": ^9.0.0
+    "@polkadot/util-crypto": ^9.0.0
+    mongodb: ^4.0.0
+  checksum: 10/09e2fc3c0a75bb93cc4c1ec6e4e43afde29240e495ea3f84404bf8cf1a7e3d079a6003cf81feb19150108fabf076eeb884a1e973675ac5c117318e2f29948574
   languageName: node
   linkType: hard
 

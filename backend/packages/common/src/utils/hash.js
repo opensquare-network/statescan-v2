@@ -14,11 +14,14 @@ function getFixedBlockIndexer(indexer, block, chain) {
 }
 
 function getExtrinsicHash(extrinsic, chain) {
+  // GeneralExtrinsic already includes the length and preamble. The outer
+  // GenericExtrinsic in polkadot.js 16.5.6 encodes both a second time.
+  const encoded = extrinsic.isGeneral?.() ? extrinsic.inner : extrinsic;
   if (!["gargantua", "nexus"].includes(chain)) {
-    return extrinsic.hash.toHex();
+    return encoded.hash.toHex();
   }
 
-  return keccakAsHex(extrinsic.toU8a(), 256);
+  return keccakAsHex(encoded.toU8a(), 256);
 }
 
 module.exports = {
