@@ -31,4 +31,7 @@ async function main() {
 
 main()
   .then(() => console.log("Scan finished"))
-  .catch(console.error);
+  .catch((error) => {
+    console.error(error);
+    setTimeout(() => process.exit(1), 5000);
+  });

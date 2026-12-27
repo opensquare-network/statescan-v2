@@ -1,7 +1,7 @@
 require("dotenv").config();
 
 const {
-  chain: { subscribeFinalizedHeight, updateSpecs, checkSpecs, getApi },
+  chain: { subscribeFinalizedHeight, updateSpecs, checkSpecs },
   env: { isUseMetaDb },
 } = require("@osn/scan-common");
 const {
@@ -22,4 +22,7 @@ async function main() {
 
 main()
   .then(() => console.log("Scan finished"))
-  .catch(console.error);
+  .catch((error) => {
+    console.error(error);
+    setTimeout(() => process.exit(1), 5000);
+  });

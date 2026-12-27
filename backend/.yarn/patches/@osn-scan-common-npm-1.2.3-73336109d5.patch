@@ -13,3 +13,31 @@ index d12e098d4518222e01ccf50ccd3fa680bde10afb..ddac4d2787778402c9ffec9d874e7a08
    AsPgas: {
      extrinsic: { asPgas: "Option<IndivPalletPgasExtensionAsPgasInfo>" },
      payload: {},
+diff --git a/src/chain/latestHead.js b/src/chain/latestHead.js
+index fcb8c449e35edcc97ada6956770fb3553fd092e1..a5358f22632f3279ea409d58c5268f343fd9a9ce 100644
+--- a/src/chain/latestHead.js
++++ b/src/chain/latestHead.js
+@@ -7,9 +7,9 @@ async function subscribeChainHeight() {
+   const api = await getApi();
+
+-  await new Promise((resolve) => {
++  await new Promise((resolve, reject) => {
+     api.rpc.chain.subscribeFinalizedHeads((header) => {
+       latestHeight = header.number.toNumber();
+       resolve();
+-    });
++    }).catch(reject);
+   });
+ }
+@@ -19,9 +19,9 @@ async function subscribeLatestHeight() {
+   const api = await getApi();
+
+-  await new Promise((resolve) => {
++  await new Promise((resolve, reject) => {
+     api.rpc.chain.subscribeNewHeads((header) => {
+       latestUnFinalizedHeight = header.number.toNumber();
+       resolve();
+-    });
++    }).catch(reject);
+   });
+ }
