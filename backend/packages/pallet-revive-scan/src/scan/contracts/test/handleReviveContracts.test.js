@@ -22,7 +22,11 @@ let mockVerifiedAddresses = new Set();
 
 jest.mock("@osn/scan-common", () => ({
   chain: {
-    findBlockApi: async () => mockApi,
+    getApi: async () => mockApi,
+    findBlockApi: async () => ({
+      call: mockApi.call,
+      query: { revive: { pristineCode: mockApi.query.revive.pristineCode } },
+    }),
     getExtrinsicSigner: () => null,
   },
   env: { currentChain: () => "statemint" },

@@ -9,11 +9,15 @@ async function getAchainableProfile(ctx) {
   const { address } = ctx.params;
 
   const achainableApiUrl = process.env.ACHAINABLE_PROFILE_URL;
+  const achainableApiKey = process.env.ACHAINABLE_AUTHORIZATION_KEY;
+  if (!achainableApiUrl && !achainableApiKey) {
+    throw new HttpError(404, "Achainable profiles are not available");
+  }
+
   if (!achainableApiUrl) {
     throw new HttpError(500, "ACHAINABLE_PROFILE_URL is not configured");
   }
 
-  const achainableApiKey = process.env.ACHAINABLE_AUTHORIZATION_KEY;
   if (!achainableApiKey) {
     throw new HttpError(500, "ACHAINABLE_AUTHORIZATION_KEY is not configured");
   }

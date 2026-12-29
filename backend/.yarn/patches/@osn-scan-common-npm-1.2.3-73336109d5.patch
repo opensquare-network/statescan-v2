@@ -1,0 +1,87 @@
+diff --git a/src/chain/decodeExtrinsic.js b/src/chain/decodeExtrinsic.js
+index d12e098d4518222e01ccf50ccd3fa680bde10afb..ddac4d2787778402c9ffec9d874e7a08615335b8 100644
+--- a/src/chain/decodeExtrinsic.js
++++ b/src/chain/decodeExtrinsic.js
+@@ -19,6 +19,10 @@ const MISSING_EXTENSION_TYPES = {
+     extrinsic: { verifyMultiSignature: "PalletVerifySignatureExtensionVerifySignature" },
+     payload: {},
+   },
++  AsScarcity: {
++    extrinsic: { asScarcity: "Option<IndivPalletScarcityExtensionAsScarcityInfo>" },
++    payload: {},
++  },
+   AsPgas: {
+     extrinsic: { asPgas: "Option<IndivPalletPgasExtensionAsPgasInfo>" },
+     payload: {},
+diff --git a/src/chain/latestHead.js b/src/chain/latestHead.js
+index fcb8c449e35edcc97ada6956770fb3553fd092e1..b4182d13c7c9a4acbbdc554686b0743cc0546175 100644
+--- a/src/chain/latestHead.js
++++ b/src/chain/latestHead.js
+@@ -1,29 +1,53 @@
+ const { getApi } = require("./api");
+
++const FIRST_HEAD_TIMEOUT_MS = 120_000;
+ let latestHeight = null;
+ let latestUnFinalizedHeight = null;
+
+-async function subscribeChainHeight() {
+-  const api = await getApi();
++async function subscribeHeight(method, update) {
++  // ApiPromise.create can stay pending after a metadata RPC failure. Bound
++  // startup through the first header so a supervisor can retry the connection.
++  let timer;
++  let unsubscribe;
++  let cancelled = false;
++  try {
++    await new Promise((resolve, reject) => {
++      timer = setTimeout(() => {
++        reject(new Error(`Timed out waiting for first header from ${method}`));
++      }, FIRST_HEAD_TIMEOUT_MS);
+
+-  await new Promise((resolve) => {
+-    api.rpc.chain.subscribeFinalizedHeads((header) => {
+-      latestHeight = header.number.toNumber();
+-      resolve();
++      getApi()
++        .then(async (api) => {
++          if (cancelled) return;
++          unsubscribe = await api.rpc.chain[method]((header) => {
++            if (cancelled) return;
++            update(header.number.toNumber());
++            resolve();
++          });
++          if (cancelled) unsubscribe?.();
++        })
++        .catch(reject);
+     });
++  } catch (error) {
++    cancelled = true;
++    unsubscribe?.();
++    throw error;
++  } finally {
++    clearTimeout(timer);
++  }
++}
++
++function subscribeChainHeight() {
++  return subscribeHeight("subscribeFinalizedHeads", (height) => {
++    latestHeight = height;
+   });
+ }
+
+ // latest un-finalized block height
+-async function subscribeLatestHeight() {
+-  const api = await getApi();
+-
+-  await new Promise((resolve) => {
+-    api.rpc.chain.subscribeNewHeads((header) => {
+-      latestUnFinalizedHeight = header.number.toNumber();
+-      resolve();
+-    });
++function subscribeLatestHeight() {
++  return subscribeHeight("subscribeNewHeads", (height) => {
++    latestUnFinalizedHeight = height;
+   });
+ }
+
+ function getLatestUnFinalizedHeight() {

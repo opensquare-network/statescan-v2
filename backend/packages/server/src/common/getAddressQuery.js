@@ -1,5 +1,9 @@
 const { encodeAddress, isEthereumAddress } = require("@polkadot/util-crypto");
 const {
+  utils: { isValidAddress },
+} = require("@statescan/common");
+const { HttpError } = require("../utils/httpError");
+const {
   getSs58FormatOrThrow,
   hasLegacySs58Format,
   getLegacySs58FormatOrThrow,
@@ -7,6 +11,10 @@ const {
 const { currentChain } = require("../env");
 
 function getMultiAddressQuery(fieldName, address, chain) {
+  if (typeof address !== "string" || !isValidAddress(address)) {
+    throw new HttpError(400, "Invalid account address");
+  }
+
   const ss58Format = getSs58FormatOrThrow(chain);
   const chainAddress = encodeAddress(address, ss58Format);
 

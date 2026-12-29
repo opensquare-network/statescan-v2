@@ -21,6 +21,9 @@
     "test:account-scan": "yarn workspace @statescan/account-scan test",
     "test:identity-scan": "yarn workspace @statescan/identity-scan test"
   },
+  "resolutions": {
+    "@osn/scan-common@npm:^1.2.3": "patch:@osn/scan-common@npm%3A1.2.3#~/.yarn/patches/@osn-scan-common-npm-1.2.3-73336109d5.patch"
+  },
   "devDependencies": {
     "eslint": "^8.31.0"
   },

@@ -1,16 +1,12 @@
 require("dotenv").config();
 
 const {
-  chain: {
-    subscribeChainHeight,
-    updateSpecs,
-    checkSpecs,
-  },
-  env: {
-    isUseMetaDb,
-  }
+  chain: { subscribeChainHeight, updateSpecs, checkSpecs },
+  env: { isUseMetaDb },
 } = require("@osn/scan-common");
-const { account: { initAccountScanDb } } = require("@statescan/mongo");
+const {
+  account: { initAccountScanDb },
+} = require("@statescan/mongo");
 const { scan } = require("./scan");
 
 async function main() {
@@ -26,4 +22,7 @@ async function main() {
 
 main()
   .then(() => console.log("Scan finished"))
-  .catch(console.error)
+  .catch((error) => {
+    console.error(error);
+    setTimeout(() => process.exit(1), 5000);
+  });

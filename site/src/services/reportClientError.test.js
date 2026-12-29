@@ -46,6 +46,32 @@ test("unhandled websocket errors are still reported", async () => {
   );
 });
 
+test("only errors originating in browser extensions are skipped", async () => {
+  process.env.NODE_ENV = "production";
+  const extension = "chrome-extension://example/provider.js:81:16";
+  const site = "https://polkadot.statescan.io/static/js/main.js:1:25";
+  await reportClientError({
+    message: "instance.destroyTonkeeper is not a function",
+    stack: `TypeError: failed\n    at new TonProvider (${extension})\n    at ${site}`,
+  });
+  await reportClientError({
+    message: "addon",
+    stack: "run@moz-extension://id/a.js:1:2",
+  });
+  await reportClientError({
+    message: "site error",
+    stack: `Error: failure\n    at ${site}\n    at ${extension}`,
+  });
+  await reportClientError({
+    message: "No response received from RPC endpoint in 60s",
+    stack: `@${site}`,
+  });
+  expect(api.post.mock.calls.map(([, data]) => data.message)).toEqual([
+    "site error",
+    "No response received from RPC endpoint in 60s",
+  ]);
+});
+
 test("a rejected report does not produce another unhandled rejection", async () => {
   process.env.NODE_ENV = "production";
   api.post.mockRejectedValueOnce(new Error("offline"));
@@ -60,6 +86,10 @@ test("browser handlers report uncaught exceptions and rejections", () => {
     const isolatedApi = require("./api");
     require("./reportClientError");
     const handlers = Object.fromEntries(listeners.mock.calls);
+    handlers.error({
+      filename: "chrome-extension://id/provider.js",
+      message: "injected",
+    });
     handlers.error({ error: new Error("uncaught") });
     handlers.unhandledrejection({ reason: new Error("rejection") });
     expect(isolatedApi.post.mock.calls.map(([, data]) => data.message)).toEqual(

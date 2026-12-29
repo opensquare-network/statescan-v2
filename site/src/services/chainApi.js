@@ -5,14 +5,44 @@ import Chains from "../utils/consts/chains";
 
 const apiMap = new Map();
 
+function waitForRuntimeSubscription(provider) {
+  // ApiPromise can become ready before its internal runtime subscription is
+  // acknowledged. Route that failure into node selection instead of RxJS's
+  // unhandled error handler. Other subscriptions keep their normal behavior.
+  const subscribe = provider.subscribe.bind(provider);
+  return new Promise((resolve, reject) => {
+    provider.subscribe = async (type, method, ...args) => {
+      if (method !== "state_subscribeRuntimeVersion") {
+        return subscribe(type, method, ...args);
+      }
+      try {
+        const id = await subscribe(type, method, ...args);
+        resolve();
+        return id;
+      } catch (error) {
+        reject(error);
+        // The RPC core treats null as an absent subscription at teardown.
+        return null;
+      } finally {
+        provider.subscribe = subscribe;
+      }
+    };
+  });
+}
+
 async function initialize(chain, provider) {
   const { id, metadata } = await getMetadata(provider);
-  return ApiPromise.create({
-    ...allOptions[chain],
-    provider,
-    throwOnConnect: true,
-    metadata: { [id]: metadata },
-  });
+  const runtimeReady = waitForRuntimeSubscription(provider);
+  const [api] = await Promise.all([
+    ApiPromise.create({
+      ...allOptions[chain],
+      provider,
+      throwOnConnect: true,
+      metadata: { [id]: metadata },
+    }),
+    runtimeReady,
+  ]);
+  return api;
 }
 
 async function connect(chain, endpoint) {
