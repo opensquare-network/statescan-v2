@@ -35,14 +35,29 @@ const disconnected = new Error(
 beforeEach(() => {
   WsProvider.mockImplementation((endpoint) => ({
     endpoint,
+    subscribe: jest.fn().mockResolvedValue("runtime-id"),
     disconnect: jest.fn().mockResolvedValue(),
   }));
   getMetadata.mockResolvedValue({ id: "id", metadata: "metadata" });
   ApiPromise.create.mockImplementation(async ({ provider }) => {
+    provider.subscribe("state_runtimeVersion", "state_subscribeRuntimeVersion");
     const api = Object.assign(new EventEmitter(), { url: provider.endpoint });
     apis.push(api);
     return api;
   });
+});
+
+test("a failed runtime subscription rejects the node even if the API is ready", async () => {
+  const error = new Error("No response received from RPC endpoint in 60s");
+  const disconnect = jest.fn().mockResolvedValue();
+  WsProvider.mockImplementationOnce(() => ({
+    subscribe: jest.fn().mockRejectedValue(error),
+    disconnect,
+  }));
+  const { result } = mount();
+  await waitFor(() => expect(result.current?.url).toBe("b"));
+  expect(disconnect).toHaveBeenCalled();
+  expect(reportClientError).not.toHaveBeenCalled();
 });
 
 afterEach(() => {

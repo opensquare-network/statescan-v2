@@ -3,6 +3,22 @@ import api from "./api";
 const crawler =
   /bot\b|spider|crawler|headless|lighthouse|\blightpanda\b|facebookexternalhit/i;
 const recent = new Map();
+const extensionSource = /^(?:chrome|moz|safari-web)-extension:\/\//i;
+
+function isExtensionError(error) {
+  // Only inspect the first source frame. An extension lower in a stack can
+  // still be calling site code that throws.
+  if (typeof error?.stack !== "string") {
+    return false;
+  }
+  for (const line of error.stack.split("\n")) {
+    const source = line.match(/(?:^\s*at (?:.*?\()?|@)([\w-]+:\/\/)/);
+    if (source) {
+      return extensionSource.test(source[1]);
+    }
+  }
+  return false;
+}
 
 function currentPath() {
   const { pathname, hash } = window.location;
@@ -15,6 +31,7 @@ export async function reportClientError(error, componentStack) {
     if (
       process.env.NODE_ENV !== "production" ||
       crawler.test(navigator.userAgent) ||
+      isExtensionError(error) ||
       error?.name === "AbortError"
     ) {
       return;
@@ -49,6 +66,9 @@ export async function reportClientError(error, componentStack) {
 
 if (process.env.NODE_ENV === "production") {
   window.addEventListener("error", (event) => {
+    if (extensionSource.test(event.filename)) {
+      return;
+    }
     if (event.error || (event.message && event.message !== "Script error.")) {
       reportClientError(event.error || event.message);
     }
