@@ -1564,7 +1564,7 @@ __metadata:
 
 "@osn/scan-common@patch:@osn/scan-common@npm%3A1.2.3#~/.yarn/patches/@osn-scan-common-npm-1.2.3-73336109d5.patch":
   version: 1.2.3
-  resolution: "@osn/scan-common@patch:@osn/scan-common@npm%3A1.2.3#~/.yarn/patches/@osn-scan-common-npm-1.2.3-73336109d5.patch::version=1.2.3&hash=619e98"
+  resolution: "@osn/scan-common@patch:@osn/scan-common@npm%3A1.2.3#~/.yarn/patches/@osn-scan-common-npm-1.2.3-73336109d5.patch::version=1.2.3&hash=a663c5"
   dependencies:
     "@osn/provider-options": "npm:^1.1.13"
     "@polkadot/api": "npm:^16.5.6"
@@ -1584,7 +1584,7 @@ __metadata:
     "@polkadot/util": ^9.0.0
     "@polkadot/util-crypto": ^9.0.0
     mongodb: ^4.0.0
-  checksum: 10/c4415a313c77f6c80ab9b46f0e5d6f786ee84ce6174a373f8c3783fabca5b6ca50d9f5498f48f388edf0d41cb0b8df58912c20ad08e43e3438a9574cf18fce95
+  checksum: 10/a376b10935e76df453efffc20dfd5f4969a6418e81c24542e213e2d263103072afc6ca73d0b98475dc1ce151ef4d318dc75cb3ee0cbf1e39e1e3e720aa73b71c
   languageName: node
   linkType: hard
 
