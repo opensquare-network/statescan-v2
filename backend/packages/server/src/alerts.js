@@ -67,6 +67,26 @@ async function send(source, context, message, stack) {
   }
 }
 
+function isExtensionStack(stack) {
+  if (typeof stack !== "string") {
+    return false;
+  }
+
+  // Only the first frame identifies the origin. Site code can be called
+  // from an extension, and the same error text can occur in either script.
+  for (const line of stack.split("\n")) {
+    const frame = line.trim();
+    const source = frame.match(/^(?:at (?:.*?\()?|[^@\s]*@)([\w-]+):\/\//);
+    if (source) {
+      return /^(chrome|moz|safari-web)-extension$/i.test(source[1]);
+    }
+    if (frame.startsWith("at ")) {
+      return false;
+    }
+  }
+  return false;
+}
+
 function reportClientError({
   path,
   message,
@@ -74,6 +94,10 @@ function reportClientError({
   componentStack,
   userAgent,
 }) {
+  // Older tabs can still submit extension errors. Drop them before deduplication.
+  if (isExtensionStack(stack)) {
+    return;
+  }
   return send(
     "frontend",
     path,

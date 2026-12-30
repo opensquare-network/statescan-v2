@@ -87,6 +87,33 @@ test("client errors reach the shared bot with server-defined fields", async () =
   assert.equal(messages.length, 1);
 });
 
+test("extension reports from older clients do not suppress a site error with the same message", async () => {
+  const count = messages.length;
+  const message = "Cannot read properties of undefined (reading 'sendMessage')";
+  const report = { path: "/accounts/test", message };
+  const extension =
+    "chrome-extension://dmkamcknogkgcdfhhbddcghachkejeap/injectedScript.bundle.js:2:84027";
+  const site = "https://polkadot.statescan.io/static/js/main.js:2:17";
+  for (const stack of [
+    `Error: ${message}\n    at n (${extension})`,
+    `Error: ${message}\n    at ${extension}\n    at ${site}`,
+    "run@moz-extension://example/content.js:2:17",
+    "@safari-web-extension://example/content.js:2:17",
+  ]) {
+    const response = await post({ ...report, stack });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { success: true });
+  }
+  const alert = nextMessage();
+  await post({
+    ...report,
+    stack: `Error: ${message}\n    at n (${site})\n    at ${extension}`,
+  });
+  const result = await alert;
+  assert.ok(result.content.text.includes(site));
+  assert.equal(messages.length, count + 1);
+});
+
 test("REST 5xx alerts preserve the response and skip client errors", async () => {
   const message = nextMessage();
   assert.equal((await fetch(`${base}/400`)).status, 400);
