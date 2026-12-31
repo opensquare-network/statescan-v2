@@ -12,8 +12,24 @@ const {
 const { getInstanceAttributes } = require("./controllers/instanceAttributes");
 const { getInstanceTimeline } = require("./controllers/instanceTimeline");
 const { getInstanceTransfers } = require("./controllers/instanceTransfers");
+const {
+  getAccountNftInstances,
+} = require("../accounts/controllers/nftInstances");
+const {
+  getAccountNftTransfers,
+} = require("../accounts/controllers/nftTransfers");
+const {
+  getExtrinsicUniqueTransfers,
+} = require("../extrinsics/controllers/extrinsicUniqueTransfers");
 
 const router = new Router();
+
+router.get("/accounts/:address/nft/instances", getAccountNftInstances);
+router.get("/accounts/:address/nft/transfers", getAccountNftTransfers);
+router.get(
+  "/extrinsics/:blockHeight-:extrinsicIndex/unique-transfers",
+  getExtrinsicUniqueTransfers,
+);
 
 router.get("/uniques/classes", getClasses);
 router.get("/uniques/classes/popular", getPopularClasses);

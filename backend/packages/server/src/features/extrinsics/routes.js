@@ -4,9 +4,6 @@ const { getExtrinsicCalls } = require("./controllers/calls");
 const { getExtrinsic } = require("./controllers/extrinsic");
 const { getExtrinsics } = require("./controllers/extrinsics");
 const { getExtrinsicTransfers } = require("./controllers/extrinsicTransfers");
-const {
-  getExtrinsicUniqueTransfers,
-} = require("./controllers/extrinsicUniqueTransfers");
 
 const router = new Router();
 router.get("/extrinsics", getExtrinsics);
@@ -19,10 +16,6 @@ router.get(
 router.get(
   "/extrinsics/:blockHeight-:extrinsicIndex/transfers",
   getExtrinsicTransfers,
-);
-router.get(
-  "/extrinsics/:blockHeight-:extrinsicIndex/unique-transfers",
-  getExtrinsicUniqueTransfers,
 );
 
 module.exports = router;
