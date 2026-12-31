@@ -1,5 +1,5 @@
 diff --git a/src/chain/decodeExtrinsic.js b/src/chain/decodeExtrinsic.js
-index d12e098d4518222e01ccf50ccd3fa680bde10afb..ddac4d2787778402c9ffec9d874e7a08615335b8 100644
+index d12e098d4518222e01ccf50ccd3fa680bde10afb..df6f4198d86a6afaeb71a893c5dcd30fb067e40f 100644
 --- a/src/chain/decodeExtrinsic.js
 +++ b/src/chain/decodeExtrinsic.js
 @@ -19,6 +19,10 @@ const MISSING_EXTENSION_TYPES = {
@@ -13,6 +13,27 @@ index d12e098d4518222e01ccf50ccd3fa680bde10afb..ddac4d2787778402c9ffec9d874e7a08
    AsPgas: {
      extrinsic: { asPgas: "Option<IndivPalletPgasExtensionAsPgasInfo>" },
      payload: {},
+@@ -31,6 +35,10 @@ const MISSING_EXTENSION_TYPES = {
+     extrinsic: { asPerson: "Option<IndivPalletPeopleExtensionAsPersonInfo>" },
+     payload: {},
+   },
++  ScoreAsParticipant: {
++    extrinsic: { scoreAsParticipant: "Option<IndivPalletScoreExtensionScoreAsParticipantData>" },
++    payload: {},
++  },
+   PeopleLiteAuth: {
+     extrinsic: { peopleLiteAuth: "Option<IndivPalletPeopleLiteExtensionPeopleLiteAuthData>" },
+     payload: {},
+@@ -47,5 +55,9 @@ const MISSING_EXTENSION_TYPES = {
+     extrinsic: { asResources: "Option<IndivPalletResourcesExtensionAsResourcesInfo>" },
+     payload: {},
+   },
++  HonourAuth: {
++    extrinsic: { honourAuth: "Option<IndivPalletHonourExtensionVoterAuthData>" },
++    payload: {},
++  },
+   RestrictOrigins: { extrinsic: { restrictOrigins: "bool" }, payload: {} },
+ };
 diff --git a/src/chain/latestHead.js b/src/chain/latestHead.js
 index fcb8c449e35edcc97ada6956770fb3553fd092e1..b4182d13c7c9a4acbbdc554686b0743cc0546175 100644
 --- a/src/chain/latestHead.js
